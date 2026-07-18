@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neutral-950: #000000;
+  --color-neutral-0: #ffffff;
+  --color-slate-950: #10212a;
+  --color-slate-900: #1a2a33;
+  --color-slate-850: #21313b;
+  --color-slate-800: #1f3641;
+  --color-slate-500: #6b8997;
+  --color-slate-300: #a8bfc9;
+  --color-slate-100: #dbe8ed;
+  --color-amber-600: #cc8b13;
+  --color-amber-400: #f2b137;
+  --color-amber-300: #ffc860;
+  --color-teal-600: #118c87;
+  --color-teal-400: #31c3bd;
+  --color-teal-300: #65e9e4;
+
+  --font-outfit: "Outfit", sans-serif;
+
+  --text-40px: 2.5rem;
+
+  /* Custom filters */
+  --filter-color-slate-900: brightness(0) saturate(100%) invert(10%) sepia(12%)
+    saturate(2223%) hue-rotate(158deg) brightness(102%) contrast(87%);
+
+  --filter-color-slate-300: brightness(0) saturate(100%) invert(100%) sepia(22%)
+    saturate(5039%) hue-rotate(171deg) brightness(84%) contrast(85%);
+
+  --filter-color-slate-100: brightness(0) saturate(100%) invert(86%) sepia(14%)
+    saturate(142%) hue-rotate(147deg) brightness(107%) contrast(89%);
+}
+
+@layer components {
+  .btn-3d {
+    @apply relative cursor-pointer transition-[box-shadow,background-color] duration-150 ease-[cubic-bezier(0,0,0.58,1)];
+    box-shadow: 0 0.25em 0 0 var(--btn-shadow-color);
+  }
+
+  .btn-3d:hover {
+    box-shadow: 0 0.15em 0 0 var(--btn-shadow-color);
+  }
+
+  .btn-3d:active {
+    box-shadow: 0 0 0 0 var(--btn-shadow-color);
+  }
+
+  .btn-3d:focus-visible {
+    @apply outline-none ring-2 ring-slate-100 ring-offset-2 ring-offset-slate-900;
+  }
+
+  .cell {
+    @apply w-24 h-24 p-7 flex justify-center items-center bg-slate-800 rounded-[0.625rem] border-b-8 border-slate-950 md:w-35 md:h-35 md:rounded-2xl md:p-10 cursor-pointer;
+  }
+
+  .score-box {
+    @apply flex flex-col items-center justify-center rounded-[0.625rem] w-24 h-16 md:w-35 md:h-18 md:rounded-2xl;
+  }
+  .scores-x-ties-o {
+    @apply uppercase font-outfit font-medium text-xs leading-[125%] tracking-[0.75px] text-slate-900 md:text-sm;
+  }
+
+  .scores-total {
+    @apply font-outfit font-bold text-xl leading-[125%] tracking-[1.25px] text-slate-900 md:text-2xl md:tracking-[1.5px];
+  }
+
+  .player-x-wins {
+    @apply uppercase font-outfit font-bold text-2xl leading-[125%] tracking-[1.5px] text-teal-400 md:text-40px md:tracking-[2.5px];
+  }
+  .player-o-wins {
+    @apply uppercase font-outfit font-bold text-2xl leading-[125%] tracking-[1.5px] text-amber-400 md:text-40px md:tracking-[2.5px];
+  }
+
+  .round-tied,
+  .restart-game {
+    @apply uppercase font-outfit font-bold text-2xl leading-[125%] tracking-[1.5px] text-slate-300 md:text-40px md:tracking-[2.5px];
+  }
+
+  .btn-modal-slate-300 {
+    @apply bg-slate-300 px-4 py-3 rounded-[0.625rem] cursor-pointer hover:bg-slate-100 active:bg-slate-100 [--btn-shadow-color:var(--color-slate-500)];
+  }
+
+  .btn-modal-amber-300 {
+    @apply bg-amber-400 px-4 py-3 rounded-[0.625rem] cursor-pointer hover:bg-amber-300 active:bg-amber-300 [--btn-shadow-color:var(--color-amber-600)];
+  }
+
+  dialog {
+    @apply p-0 border-none bg-transparent max-w-none max-h-none w-full;
+  }
+  dialog::backdrop {
+    @apply bg-black/60;
+  }
+}
+
+/* Typography */
+@utility text-preset-1 {
+  @apply font-outfit font-bold text-40px leading-[125%] tracking-[2.5px];
+}
+
+@utility text-preset-2 {
+  @apply font-outfit font-bold text-2xl leading-[125%] tracking-[1.5px];
+}
+
+@utility text-preset-3 {
+  @apply font-outfit font-bold text-xl leading-[125%] tracking-[1.25px];
+}
+
+@utility text-preset-4 {
+  @apply font-outfit font-bold text-base leading-[125%] tracking-[1px];
+}
+
+@utility text-preset-5-bold {
+  @apply font-outfit font-bold text-sm leading-[130%] tracking-[0.9px];
+}
+
+@utility text-preset-5-medium {
+  @apply font-outfit font-medium text-sm leading-[130%] tracking-[0.9px];
+}
+
+@utility text-preset-6 {
+  @apply font-outfit font-medium text-xs leading-[125%] tracking-[0.75px];
+}

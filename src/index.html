@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../assets/favicon-32x32.png"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link href="./styles.css" type="text/css" rel="stylesheet" />
+    <title>Tic Tac Toe Game</title>
+  </head>
+  <body
+    class="bg-slate-900 md:flex md:flex-col md:justify-center md:min-h-screen"
+  >
+    <main>
+      <!--  NEW GAME MENU------------ -->
+      <h1 class="sr-only">Tic Tac Toe</h1>
+      <section
+        id="new-game-menu"
+        aria-labelledby="player1-mark-heading"
+        class="flex flex-col gap-8 mt-30 mx-6 md:gap-10 md:mt-0 md:max-w-[460px] md:w-full md:mx-auto"
+      >
+        <!-- logo container -->
+        <div class="flex justify-center items-center">
+          <img src="../assets/logo.svg" alt="Tic tac toe logo" />
+        </div>
+        <!-- Pick a player container -->
+        <div class="p-6 rounded-2xl bg-slate-800 border-b-8 border-slate-950">
+          <div class="flex flex-col gap-4 justify-center md:gap-6">
+            <!-- h1 and buttons container -->
+            <div class="flex flex-col gap-6">
+              <h2
+                id="player1-mark-heading"
+                class="text-center uppercase text-preset-4 text-slate-300"
+              >
+                Pick player 1's mark
+              </h2>
+              <div
+                role="radiogroup"
+                aria-labelledby="player1-mark-heading"
+                class="px-1.75 py-2 grid grid-cols-2 gap-1 bg-slate-900 rounded-[0.625rem] md:px-2"
+              >
+                <!-- X radio -->
+                <label
+                  id="choose-player-x-btn"
+                  class="py-3 flex justify-center items-center rounded-[0.625rem] cursor-pointer group duration-150 has-checked:bg-slate-300 hover:bg-slate-850 focus-within:ring-2 focus-within:ring-slate-100 focus-within:ring-offset-2 focus-within:ring-offset-slate-900"
+                >
+                  <input
+                    type="radio"
+                    name="player1-mark"
+                    value="x"
+                    class="sr-only peer"
+                    aria-label="Choose player X"
+                  />
+                  <img
+                    aria-hidden="true"
+                    class="w-8 h-8 filter-(--filter-color-slate-300) peer-checked:filter-(--filter-color-slate-900) group-hover:filter-(--filter-color-slate-100)"
+                    src="../assets/icon-x.svg"
+                    alt=""
+                  />
+                </label>
+
+                <!-- O radio -->
+                <label
+                  id="choose-player-o-btn"
+                  class="py-3 flex justify-center items-center rounded-[0.625rem] cursor-pointer group duration-150 has-checked:bg-slate-300 hover:bg-slate-850 focus-within:ring-2 focus-within:ring-slate-100 focus-within:ring-offset-2 focus-within:ring-offset-slate-900"
+                >
+                  <input
+                    type="radio"
+                    name="player1-mark"
+                    value="o"
+                    class="sr-only peer"
+                    aria-label="Choose player O"
+                    checked
+                  />
+                  <img
+                    aria-hidden="true"
+                    class="w-8 h-8 filter-(--filter-color-slate-300) peer-checked:filter-(--filter-color-slate-900) group-hover:filter-(--filter-color-slate-100)"
+                    src="../assets/icon-o.svg"
+                    alt=""
+                  />
+                </label>
+              </div>
+            </div>
+            <p class="text-center uppercase text-preset-5-bold text-slate-300">
+              Remember: X goes first
+            </p>
+          </div>
+        </div>
+
+        <!-- NEW GAME (VS CPU) and NEW GAME  (VS PLAYER) buttons container  -->
+        <div class="flex flex-col gap-4 md:gap-5">
+          <!-- NEW GAME (VS CPU) -->
+          <button
+            id="new-game-vs-cpu"
+            type="button"
+            class="btn-3d relative inline-block cursor-pointer p-5 rounded-2xl md:p-4 bg-amber-400 hover:bg-amber-300 active:bg-amber-300 [--btn-shadow-color:var(--color-amber-600)]"
+          >
+            <span
+              class="uppercase text-slate-900 font-outfit font-bold text-base leading-[125%] tracking-[1px] md:text-xl md:tracking-[1.25px]"
+              >New Game (vs CPU)</span
+            >
+          </button>
+          <!-- NEW GAME  (VS PLAYER) -->
+          <button
+            id="new-game-vs-player"
+            type="button"
+            class="btn-3d relative inline-block cursor-pointer p-5 rounded-2xl md:p-4 bg-teal-400 hover:bg-teal-300 active:bg-teal-300 [--btn-shadow-color:var(--color-teal-600)]"
+          >
+            <span
+              class="uppercase text-slate-900 font-outfit font-bold text-base leading-[125%] tracking-[1px] md:text-xl md:tracking-[1.25px]"
+              >New Game (vs player)</span
+            >
+          </button>
+        </div>
+      </section>
+
+      <!-- START GAME -->
+      <section
+        id="start-game"
+        aria-label="Tic tac toe game"
+        class="hidden mt-6 w-82 mx-auto md:mt-0 md:w-115"
+      >
+        <!-- Logo - turn button - restart button -->
+        <div class="flex justify-between items-center">
+          <!-- Logo -->
+          <img src="../assets/logo.svg" alt="Tic tac toe logo" />
+
+          <!-- Next player container -->
+          <div
+            aria-label="Next player is X"
+            id="next-player"
+            aria-live="polite"
+            class="flex gap-2 py-2.25 px-4 border-b-4 border-slate-950 bg-slate-800 rounded-md md:py-3.5 md:px-8"
+          >
+            <img
+              aria-hidden="true"
+              class="w-4 h-4 filter-(--filter-color-slate-300) md:w-5 md:h-5"
+              src="../assets/icon-x.svg"
+              alt=""
+            />
+
+            <span
+              aria-hidden="true"
+              class="uppercase font-outfit font-bold text-sm leading-[130%] tracking-[0.9px] text-slate-300 md:text-base md:tracking-[1px]"
+              >turn</span
+            >
+          </div>
+
+          <!-- RESTART BUTTON -->
+          <button
+            id="restart-btn"
+            type="button"
+            aria-label="Restart game"
+            class="btn-3d px-3 py-2.5 rounded-md bg-slate-300 cursor-pointer md:px-4 md:py-3.5 hover:bg-slate-100 active:bg-slate-100 [--btn-shadow-color:var(--color-slate-500)]"
+          >
+            <img
+              aria-hidden="true"
+              class="w-4 h-4 md:w-5 md:h-5"
+              src="../assets/icon-restart.svg"
+              alt=""
+            />
+          </button>
+        </div>
+        <!-- 3X3 Grid- container -->
+        <div
+          aria-label="Tic tac toe board"
+          class="mt-16 grid grid-cols-3 grid-rows-3 gap-5 md:mt-5"
+        >
+          <button
+            aria-label="Cell 1, empty"
+            class="cell"
+            data-cell-index="0"
+          ></button>
+          <button
+            aria-label="Cell 2, empty"
+            type="button"
+            class="cell"
+            data-cell-index="1"
+          ></button>
+          <button
+            aria-label="Cell 3, empty"
+            type="button"
+            class="cell"
+            data-cell-index="2"
+          ></button>
+          <button
+            aria-label="Cell 4, empty"
+            type="button"
+            class="cell"
+            data-cell-index="3"
+          ></button>
+          <button
+            aria-label="Cell 5, empty"
+            type="button"
+            class="cell"
+            data-cell-index="4"
+          ></button>
+          <button
+            aria-label="Cell 6, empty"
+            type="button"
+            class="cell"
+            data-cell-index="5"
+          ></button>
+          <button
+            aria-label="Cell 7, empty"
+            type="button"
+            class="cell"
+            data-cell-index="6"
+          ></button>
+          <button
+            aria-label="Cell 8, empty"
+            type="button"
+            class="cell"
+            data-cell-index="7"
+          ></button>
+          <button
+            aria-label="Cell 9, empty"
+            type="button"
+            class="cell"
+            data-cell-index="8"
+          ></button>
+        </div>
+
+        <!-- SCORES CONTAINER -->
+        <div class="mt-5 flex justify-between items-center">
+          <!-- X / (YOU or CPU) or (Player) -->
+          <div aria-live="polite" class="score-box bg-teal-400">
+            <p class="scores-x-ties-o">
+              X <span id="x-score-name-of-player">(You)</span>
+            </p>
+            <span id="x-score-total" class="scores-total">0</span>
+          </div>
+
+          <!-- TIES Container -->
+          <div aria-live="polite" class="score-box bg-slate-300">
+            <p class="scores-x-ties-o">ties</p>
+            <span id="ties-score-total" class="scores-total">0</span>
+          </div>
+
+          <!-- O / (YOU or CPU) or (Player) -->
+          <div aria-live="polite" class="score-box bg-amber-400">
+            <p class="scores-x-ties-o">
+              o <span id="o-score-name-of-player">(CPU)</span>
+            </p>
+            <span id="o-score-total" class="scores-total">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modals ---------------------------->
+      <!-- GAME RESULTS DIALOG -->
+      <dialog
+        id="results-modal"
+        aria-label="Game results"
+        class="fixed inset-0 open:flex items-center justify-center backdrop:bg-black/60 p-0 m-auto"
+      >
+        <!-- Green container: 1. Texts container, 2. Buttons container -->
+        <div
+          class="flex flex-col items-center justify-center gap-6 w-screen h-57 bg-slate-800 md:h-66.5"
+        >
+          <!-- 1.texts container -->
+          <div class="flex flex-col gap-4 items-center justify-center">
+            <p
+              id="win-or-lost-text"
+              class="uppercase font-outfit font-bold text-sm leading-[130%] tracking-[0.9px] text-slate-300 md:text-base md:tracking-[1px]"
+            >
+              You won!
+            </p>
+            <div class="flex justify-center items-center gap-6">
+              <span aria-label="Player X" id="winner-x-img" class="hidden">
+                <img
+                  class="w-7.5 h-7.5 md:w-15.5 md:h-15.5"
+                  src="../assets/icon-x.svg"
+                  alt=""
+                />
+              </span>
+              <span aria-label="Player O" id="winner-o-img" class="">
+                <img
+                  class="w-7.5 h-7.5 md:w-15.5 md:h-15.5"
+                  src="../assets/icon-o.svg"
+                  alt=""
+                />
+              </span>
+              <p class="player-o-wins">takes the round</p>
+            </div>
+          </div>
+          <!-- 2.Buttons container -->
+          <div class="flex gap-4">
+            <button
+              type="button"
+              id="quit-btn"
+              class="btn-3d btn-modal-slate-300"
+            >
+              <span class="uppercase text-preset-4 text-slate-900">Quit</span>
+            </button>
+            <button
+              type="button"
+              id="next-round-btn"
+              class="btn-3d btn-modal-amber-300"
+            >
+              <span class="uppercase text-preset-4 text-slate-900"
+                >Next round</span
+              >
+            </button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- RESTART GAME DIALOG -->
+      <dialog
+        id="restart-game-dialog"
+        aria-label="Restart game?"
+        class="fixed inset-0 open:flex items-center justify-center backdrop:bg-black/60 p-0 m-auto"
+      >
+        <!-- Green container: 1.Text, 2. Buttons container -->
+        <div
+          class="flex flex-col items-center justify-center gap-6 w-screen h-57 bg-slate-800 md:h-66.5"
+        >
+          <p class="restart-game">restart game?</p>
+          <!-- 2.Buttons container -->
+          <div class="flex gap-4">
+            <button
+              id="cancel-restart-btn"
+              type="button"
+              class="btn-3d btn-modal-slate-300"
+            >
+              <span class="uppercase text-preset-4 text-slate-900"
+                >no, cancel</span
+              >
+            </button>
+            <button
+              id="confirm-restart-btn"
+              type="button"
+              class="btn-3d btn-modal-amber-300"
+            >
+              <span class="uppercase text-preset-4 text-slate-900"
+                >yes, restart
+              </span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </main>
+    <footer aria-label="Site credits" class="font-inter mt-10 duration-150">
+      <div
+        class="flex flex-col font-normal text-xs leading-[150%] tracking-normal text-slate-300 text-center pb-8"
+      >
+        <p>
+          Challenge by
+          <a
+            class="text-slate-100 focus:text-slate-300 hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100 focus:ring-offset-2 focus:ring-offset-slate-900"
+            href="https://www.frontendmentor.io?ref=challenge"
+          >
+            Frontend Mentor.
+          </a>
+        </p>
+        <p>
+          Coded by
+          <a
+            class="text-slate-100 focus:text-slate-300 hover:text-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100 focus:ring-offset-2 focus:ring-offset-slate-900"
+            href="https://www.frontendmentor.io/profile/VirginiaPat"
+            >Virginia Patrika.</a
+          >
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
