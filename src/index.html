@@ -19,6 +19,7 @@
     />
 
     <link href="./styles.css" type="text/css" rel="stylesheet" />
+    <script type="module" src="./js/index.js"></script>
     <title>Tic Tac Toe Game</title>
   </head>
   <body
@@ -30,7 +31,7 @@
       <section
         id="new-game-menu"
         aria-labelledby="player1-mark-heading"
-        class="flex flex-col gap-8 mt-30 mx-6 md:gap-10 md:mt-0 md:max-w-[460px] md:w-full md:mx-auto"
+        class="hidden flex-col gap-8 mt-30 mx-6 md:gap-10 md:mt-0 md:max-w-[460px] md:w-full md:mx-auto"
       >
         <!-- logo container -->
         <div class="flex justify-center items-center">
@@ -39,7 +40,7 @@
         <!-- Pick a player container -->
         <div class="p-6 rounded-2xl bg-slate-800 border-b-8 border-slate-950">
           <div class="flex flex-col gap-4 justify-center md:gap-6">
-            <!-- h1 and buttons container -->
+            <!-- h2 and buttons container -->
             <div class="flex flex-col gap-6">
               <h2
                 id="player1-mark-heading"
@@ -54,15 +55,16 @@
               >
                 <!-- X radio -->
                 <label
-                  id="choose-player-x-btn"
                   class="py-3 flex justify-center items-center rounded-[0.625rem] cursor-pointer group duration-150 has-checked:bg-slate-300 hover:bg-slate-850 focus-within:ring-2 focus-within:ring-slate-100 focus-within:ring-offset-2 focus-within:ring-offset-slate-900"
                 >
                   <input
+                    id="choose-player-x"
                     type="radio"
                     name="player1-mark"
                     value="x"
                     class="sr-only peer"
                     aria-label="Choose player X"
+                    checked
                   />
                   <img
                     aria-hidden="true"
@@ -74,16 +76,15 @@
 
                 <!-- O radio -->
                 <label
-                  id="choose-player-o-btn"
                   class="py-3 flex justify-center items-center rounded-[0.625rem] cursor-pointer group duration-150 has-checked:bg-slate-300 hover:bg-slate-850 focus-within:ring-2 focus-within:ring-slate-100 focus-within:ring-offset-2 focus-within:ring-offset-slate-900"
                 >
                   <input
+                    id="choose-player-o"
                     type="radio"
                     name="player1-mark"
                     value="o"
                     class="sr-only peer"
                     aria-label="Choose player O"
-                    checked
                   />
                   <img
                     aria-hidden="true"
@@ -131,7 +132,7 @@
       <section
         id="start-game"
         aria-label="Tic tac toe game"
-        class="hidden mt-6 w-82 mx-auto md:mt-0 md:w-115"
+        class="mt-6 w-82 mx-auto md:mt-0 md:w-115"
       >
         <!-- Logo - turn button - restart button -->
         <div class="flex justify-between items-center">
@@ -176,6 +177,7 @@
         </div>
         <!-- 3X3 Grid- container -->
         <div
+          id="tic-tac-toe-board"
           aria-label="Tic tac toe board"
           class="mt-16 grid grid-cols-3 grid-rows-3 gap-5 md:mt-5"
         >
@@ -294,7 +296,9 @@
                   alt=""
                 />
               </span>
-              <p class="player-o-wins">takes the round</p>
+              <p id="round-result-text" class="player-o-wins">
+                takes the round
+              </p>
             </div>
           </div>
           <!-- 2.Buttons container -->

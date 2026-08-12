@@ -51,7 +51,14 @@
   }
 
   .cell {
-    @apply w-24 h-24 p-7 flex justify-center items-center bg-slate-800 rounded-[0.625rem] border-b-8 border-slate-950 md:w-35 md:h-35 md:rounded-2xl md:p-10 cursor-pointer;
+    @apply w-24 h-24 p-7 flex justify-center items-center bg-slate-800 rounded-[0.625rem] border-b-8 border-slate-950 md:w-35 md:h-35 md:rounded-2xl md:p-10 cursor-pointer bg-none;
+  }
+
+  .cell:not(:disabled):hover {
+    background-image: var(--hover-icon);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60%;
   }
 
   .score-box {
