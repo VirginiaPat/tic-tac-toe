@@ -1,7 +1,6 @@
 /**
  * @fileoverview
- * Handles user interaction with the tic-tac-toe board: attaching click
- * listeners to cells, validating moves, updating state and the DOM,
+ * Handles user interaction with the tic-tac-toe board: validating moves, updating state and the DOM,
  * and checking the result of each move.
  */
 
@@ -15,8 +14,6 @@ import {
   switchTurn,
   incrementScore,
   deactivateGame,
-  resetBoardState,
-  resetScores,
 } from "./state";
 
 /**
@@ -70,7 +67,7 @@ const renderMark = (index, mark) => {
  * and the DOM, then checks whether the round has ended.
  * @param {MouseEvent} e - The click event, fired on a `.cell` button.
  */
-const handleCellClick = (e) => {
+export const handleCellClick = (e) => {
   const board = getBoard();
   let currentPlayer = getCurrentPlayer();
   const gameActive = getGameActive();
@@ -121,16 +118,4 @@ export const resetBoardUI = () => {
 
   const currentPlayer = getCurrentPlayer();
   setHoverIcon(currentPlayer);
-};
-
-/**
- * Attaches the click listener to every board cell. Must only be called
- * once during the page's lifetime — calling it again would attach
- * duplicate listeners and cause handleCellClick to run multiple times
- * per click.
- */
-export const initBoard = () => {
-  dom.cells.forEach((cell) => {
-    cell.addEventListener("click", handleCellClick);
-  });
 };
