@@ -1,1 +1,0 @@
-import { handleCellClick } from "./board";
