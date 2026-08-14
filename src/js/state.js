@@ -147,6 +147,13 @@ export const switchTurn = () => {
 };
 
 /**
+ * Switches "roundStarter" between "X" and "O"
+ */
+export const switchStarter = () => {
+  state.roundStarter = state.roundStarter === "X" ? "O" : "X";
+};
+
+/**
  * Resets the board to 9 empty cells.
  */
 export const resetBoardState = () => {

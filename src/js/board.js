@@ -35,15 +35,6 @@ const OUTLINE_ICON_SRC = {
 };
 
 /**
- * Updates the board's --hover-icon custom property so empty cells preview
- * the current player's mark on hover.
- * @param {"X"|"O"} mark - The mark whose outline icon should be shown.
- */
-const setHoverIcon = (mark) => {
-  dom.board.style.setProperty("--hover-icon", `url(${OUTLINE_ICON_SRC[mark]})`);
-};
-
-/**
  * Renders a filled mark inside a cell and disables it so it can no
  * longer be played.
  * @param {number} index - Board cell index (0-8).
@@ -60,6 +51,16 @@ const renderMark = (index, mark) => {
   cell.appendChild(img);
   cell.disabled = true;
   cell.setAttribute("aria-label", `Cell ${index + 1}, marked ${mark}`);
+};
+
+/**
+ * Updates the board's --hover-icon custom property and the next-player
+ * indicator's aria-label to reflect whose turn it currently is.
+ * @param {"X"|"O"} mark - The mark whose turn is being shown.
+ */
+export const updateTurnIndicator = (mark) => {
+  dom.board.style.setProperty("--hover-icon", `url(${OUTLINE_ICON_SRC[mark]})`);
+  dom.nextPlayerIndicator.setAttribute("aria-label", `Next player is ${mark}`);
 };
 
 /**
@@ -95,11 +96,7 @@ export const handleCellClick = (e) => {
   } else {
     switchTurn();
     currentPlayer = getCurrentPlayer();
-    setHoverIcon(currentPlayer);
-    dom.nextPlayerIndicator.setAttribute(
-      "aria-label",
-      `Next player is ${currentPlayer}`,
-    );
+    updateTurnIndicator(currentPlayer);
   }
 };
 
@@ -117,5 +114,5 @@ export const resetBoardUI = () => {
   });
 
   const currentPlayer = getCurrentPlayer();
-  setHoverIcon(currentPlayer);
+  updateTurnIndicator(currentPlayer);
 };
