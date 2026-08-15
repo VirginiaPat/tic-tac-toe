@@ -21,8 +21,8 @@ import {
  * @type {{X: string, O: string}}
  */
 const FILLED_ICON_SRC = {
-  X: "../../assets/icon-x.svg",
-  O: "../../assets/icon-o.svg",
+  X: new URL("../../assets/icon-x.svg", import.meta.url).href,
+  O: new URL("../../assets/icon-o.svg", import.meta.url).href,
 };
 
 /**
@@ -30,8 +30,8 @@ const FILLED_ICON_SRC = {
  * @type {{X: string, O: string}}
  */
 const OUTLINE_ICON_SRC = {
-  X: "../../assets/icon-x-outline.svg",
-  O: "../../assets/icon-o-outline.svg",
+  X: new URL("../../assets/icon-x-outline.svg", import.meta.url).href,
+  O: new URL("../../assets/icon-o-outline.svg", import.meta.url).href,
 };
 
 /**
@@ -88,11 +88,11 @@ export const handleCellClick = (e) => {
   if (result.winner) {
     incrementScore(result.winner);
     deactivateGame();
-    // TODO: showResultsModal
+    return result;
   } else if (isBoardFull(updatedBoard)) {
     incrementScore("ties");
     deactivateGame();
-    // TODO: showResultsModal
+    return result;
   } else {
     switchTurn();
     currentPlayer = getCurrentPlayer();

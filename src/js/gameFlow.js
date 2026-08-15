@@ -13,14 +13,20 @@ import {
   resetScores,
   resetBoardState,
   setPlayer1Mark,
+  getPlayer1Mark,
   setMode,
+  getMode,
   setCurrentPlayer,
   getRoundStarter,
   switchStarter,
 } from "./state";
 import { resetBoardUI } from "./board";
 import { showBoard, showMenu } from "./viewManager";
-import { hideRestartGameDialog, hideResultDialog } from "./dialogs";
+import {
+  hideRestartGameDialog,
+  hideResultDialog,
+  showResultDialog,
+} from "./dialogs";
 
 /**
  * Reads which mark is currently selected in the new-game menu's radio group.
@@ -108,4 +114,35 @@ export const handleQuit = () => {
   resetGameToInitialState();
   setMode(null);
   showMenu();
+};
+
+export const showRoundResult = (result) => {
+  //result is tie
+  if (result.winner === null) {
+    showResultDialog({
+      message: "",
+      mark: null,
+      roundResultText: "ROUND TIED",
+    });
+    return;
+  }
+
+  //there is a winner
+  const mode = getMode();
+  const player1 = getPlayer1Mark();
+
+  const player1Wins = result.winner === player1;
+
+  let message;
+  if (mode === "cpu") {
+    message = player1Wins ? "YOU WON!" : "OH NO, YOU LOST...";
+  } else {
+    message = player1Wins ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!";
+  }
+
+  showResultDialog({
+    message,
+    mark: result.winner,
+    roundResultText: "takes the round",
+  });
 };
