@@ -15,6 +15,7 @@ import {
   incrementScore,
   deactivateGame,
 } from "./state";
+import { renderScoreTotals } from "./scoreBoard";
 
 /**
  * Source paths for the filled mark icons, shown once a cell is played.
@@ -35,6 +36,20 @@ const OUTLINE_ICON_SRC = {
 };
 
 /**
+ * Creates an <img> element for a filled mark icon.
+ * @param {"X"|"O"} mark - The mark whose icon to create.
+ * @returns {HTMLImageElement}
+ */
+const createFilledMark = (mark) => {
+  const img = document.createElement("img");
+  img.src = FILLED_ICON_SRC[mark];
+  img.alt = "";
+  img.setAttribute("aria-hidden", "true");
+
+  return img;
+};
+
+/**
  * Renders a filled mark inside a cell and disables it so it can no
  * longer be played.
  * @param {number} index - Board cell index (0-8).
@@ -42,11 +57,7 @@ const OUTLINE_ICON_SRC = {
  */
 const renderMark = (index, mark) => {
   const cell = dom.cells[index];
-
-  const img = document.createElement("img");
-  img.src = FILLED_ICON_SRC[mark];
-  img.alt = "";
-  img.setAttribute("aria-hidden", "true");
+  const img = createFilledMark(mark);
 
   cell.appendChild(img);
   cell.disabled = true;
@@ -54,13 +65,65 @@ const renderMark = (index, mark) => {
 };
 
 /**
+ * Creates a filled mark icon recolored dark (slate-900), used to keep
+ * the mark legible against the light winning-cell background.
+ * @param {"X"|"O"} mark - The mark whose icon to create.
+ * @returns {HTMLImageElement}
+ */
+const renderDarkWinnerMark = (mark) => {
+  const img = createFilledMark(mark);
+  img.style.filter = "var(--filter-color-slate-800)";
+
+  return img;
+};
+
+/**
+ * Toggles which mark icon (X or O) is visible in the next-player indicator.
+ * @param {"X"|"O"} mark - The mark whose icon should be shown.
+ */
+const updateNextPlayerMarkIndicator = (mark) => {
+  if (mark === "X") {
+    dom.nextPlayerIconO.classList.add("hidden");
+    dom.nextPlayerIconX.classList.remove("hidden");
+  } else if (mark === "O") {
+    dom.nextPlayerIconX.classList.add("hidden");
+    dom.nextPlayerIconO.classList.remove("hidden");
+  }
+};
+
+/**
  * Updates the board's --hover-icon custom property and the next-player
  * indicator's aria-label to reflect whose turn it currently is.
  * @param {"X"|"O"} mark - The mark whose turn is being shown.
  */
-export const updateTurnIndicator = (mark) => {
+const updateTurnIndicator = (mark) => {
+  updateNextPlayerMarkIndicator(mark);
   dom.board.style.setProperty("--hover-icon", `url(${OUTLINE_ICON_SRC[mark]})`);
   dom.nextPlayerIndicator.setAttribute("aria-label", `Next player is ${mark}`);
+};
+
+/**
+ * Highlights the winning cells: applies the winner's color class and
+ * replaces each cell's mark with a dark-colored version for legibility.
+ * @param {Array<number>} winnersLine - The 3 board indices that form the winning line.
+ * @param {"X"|"O"} mark - The winning mark.
+ */
+const highlightWinningCells = (winnersLine, mark) => {
+  winnersLine.forEach((index) => {
+    const cell = dom.cells[index];
+    cell.innerHTML = "";
+
+    if (mark === "X") {
+      cell.classList.add("cell-winning-x");
+      const img = renderDarkWinnerMark("X");
+      cell.appendChild(img);
+    }
+    if (mark === "O") {
+      cell.classList.add("cell-winning-o");
+      const img = renderDarkWinnerMark("O");
+      cell.appendChild(img);
+    }
+  });
 };
 
 /**
@@ -87,10 +150,13 @@ export const handleCellClick = (e) => {
 
   if (result.winner) {
     incrementScore(result.winner);
+    renderScoreTotals();
+    highlightWinningCells(result.line, result.winner);
     deactivateGame();
     return result;
   } else if (isBoardFull(updatedBoard)) {
     incrementScore("ties");
+    renderScoreTotals();
     deactivateGame();
     return result;
   } else {
@@ -108,6 +174,7 @@ export const handleCellClick = (e) => {
  */
 export const resetBoardUI = () => {
   dom.cells.forEach((cell, index) => {
+    cell.classList.remove("cell-winning-x", "cell-winning-o");
     cell.innerHTML = "";
     cell.disabled = false;
     cell.setAttribute("aria-label", `Cell ${index + 1}, empty`);

@@ -61,7 +61,7 @@
                     id="choose-player-x"
                     type="radio"
                     name="player1-mark"
-                    value="x"
+                    value="X"
                     class="sr-only peer"
                     aria-label="Choose player X"
                     checked
@@ -82,7 +82,7 @@
                     id="choose-player-o"
                     type="radio"
                     name="player1-mark"
-                    value="o"
+                    value="O"
                     class="sr-only peer"
                     aria-label="Choose player O"
                   />
@@ -147,9 +147,17 @@
             class="flex gap-2 py-2.25 px-4 border-b-4 border-slate-950 bg-slate-800 rounded-md md:py-3.5 md:px-8"
           >
             <img
+              id="next-player-x-icon"
               aria-hidden="true"
               class="w-4 h-4 filter-(--filter-color-slate-300) md:w-5 md:h-5"
               src="../assets/icon-x.svg"
+              alt=""
+            />
+            <img
+              id="next-player-o-icon"
+              aria-hidden="true"
+              class="hidden w-4 h-4 filter-(--filter-color-slate-300) md:w-5 md:h-5"
+              src="../assets/icon-o.svg"
               alt=""
             />
 
@@ -241,7 +249,7 @@
           <!-- X / (YOU or CPU) or (Player) -->
           <div aria-live="polite" class="score-box bg-teal-400">
             <p class="scores-x-ties-o">
-              X <span id="x-score-name-of-player">(You)</span>
+              X <span id="x-score-name-of-player"></span>
             </p>
             <span id="x-score-total" class="scores-total">0</span>
           </div>
@@ -255,7 +263,8 @@
           <!-- O / (YOU or CPU) or (Player) -->
           <div aria-live="polite" class="score-box bg-amber-400">
             <p class="scores-x-ties-o">
-              o <span id="o-score-name-of-player">(CPU)</span>
+              O
+              <span id="o-score-name-of-player"></span>
             </p>
             <span id="o-score-total" class="scores-total">0</span>
           </div>

@@ -19,6 +19,8 @@ export const dom = {
 
   // Game board
   nextPlayerIndicator: document.getElementById("next-player"),
+  nextPlayerIconX: document.getElementById("next-player-x-icon"),
+  nextPlayerIconO: document.getElementById("next-player-o-icon"),
   restartBtn: document.getElementById("restart-btn"),
   board: document.getElementById("tic-tac-toe-board"),
   cells: document.querySelectorAll(".cell"),

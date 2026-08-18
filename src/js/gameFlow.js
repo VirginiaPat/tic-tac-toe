@@ -28,11 +28,13 @@ import {
   showResultDialog,
 } from "./dialogs";
 
+import { renderScoreLabels, renderScoreTotals } from "./scoreBoard";
+
 /**
  * Reads which mark is currently selected in the new-game menu's radio group.
  * @returns {"X"|"O"|undefined} The selected mark, or undefined if somehow neither radio is checked.
  */
-export const getSelectedPlayer1Mark = () => {
+const getSelectedPlayer1Mark = () => {
   if (dom.markRadioX.checked) {
     const player1MarkChosen = dom.markRadioX.value;
     return player1MarkChosen;
@@ -47,11 +49,12 @@ export const getSelectedPlayer1Mark = () => {
  * active game, round/turn starting with "X", scores and board cleared.
  * Does not touch mode, player1Mark, or view visibility — callers handle those.
  */
-export const resetGameToInitialState = () => {
+const resetGameToInitialState = () => {
   activateGame();
   setRoundStarter("X");
   setCurrentPlayer("X");
   resetScores();
+  renderScoreTotals();
   resetBoardState();
   resetBoardUI();
 };
@@ -65,6 +68,7 @@ export const startNewGame = (mode) => {
   const player1Mark = getSelectedPlayer1Mark();
   setPlayer1Mark(player1Mark);
   setMode(mode);
+  renderScoreLabels();
   resetGameToInitialState();
   showBoard();
 };
@@ -75,7 +79,7 @@ export const startNewGame = (mode) => {
  * (state and UI). Does not touch scores or mode.
  * @param {"X"|"O"} starterMark - The mark that plays first this round.
  */
-export const startRound = (starterMark) => {
+const startRound = (starterMark) => {
   activateGame();
   setCurrentPlayer(starterMark);
   setRoundStarter(starterMark);
@@ -95,13 +99,15 @@ export const confirmRestart = () => {
 };
 
 /**
- * Starts the next round after a win or tie: alternates the round
- * starter (per the game's turn-order rule) and starts the round with it.
+ * Starts the next round after a win or tie: closes the results dialog,
+ * alternates the round starter (per the game's turn-order rule), and
+ * starts the round with it.
  */
 export const startNextRound = () => {
+  hideResultDialog();
   switchStarter();
-  const roundStarter = getRoundStarter();
 
+  const roundStarter = getRoundStarter();
   startRound(roundStarter);
 };
 
@@ -110,12 +116,19 @@ export const startNextRound = () => {
  * the board, clears the selected mode, and returns to the new-game menu.
  */
 export const handleQuit = () => {
-  hideResultDialog();
   resetGameToInitialState();
   setMode(null);
   showMenu();
 };
 
+/**
+ * Computes and shows the round result dialog for a completed round.
+ * For a tie, shows a blank message with "ROUND TIED". For a win,
+ * picks the message based on mode ("cpu": YOU WON!/OH NO, YOU LOST...;
+ * "player": PLAYER 1 WINS!/PLAYER 2 WINS!) depending on whether the
+ * winner matches player1Mark.
+ * @param {{winner: "X"|"O"|null, line: Array<number>|null}} result - The result returned by checkWinner.
+ */
 export const showRoundResult = (result) => {
   //result is tie
   if (result.winner === null) {

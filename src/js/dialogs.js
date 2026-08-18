@@ -20,15 +20,24 @@ export const showResultDialog = ({ message, mark, roundResultText }) => {
   dom.winOrLostText.innerHTML = message ? message : "";
   dom.roundResultText.innerHTML = roundResultText;
 
+  dom.roundResultText.classList.remove(
+    "player-x-wins",
+    "player-o-wins",
+    "round-tied",
+  );
+
   if (mark === "X") {
-    dom.winnerXImg.classList.remove("hidden");
     dom.winnerOImg.classList.add("hidden");
+    dom.winnerXImg.classList.remove("hidden");
+    dom.roundResultText.classList.add("player-x-wins");
   } else if (mark === "O") {
-    dom.winnerOImg.classList.remove("hidden");
     dom.winnerXImg.classList.add("hidden");
+    dom.winnerOImg.classList.remove("hidden");
+    dom.roundResultText.classList.add("player-o-wins");
   } else if (mark === null) {
     dom.winnerOImg.classList.add("hidden");
     dom.winnerXImg.classList.add("hidden");
+    dom.roundResultText.classList.add("round-tied");
   }
 };
 
