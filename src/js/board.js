@@ -127,22 +127,25 @@ const highlightWinningCells = (winnersLine, mark) => {
 };
 
 /**
- * Handles a click on a board cell: validates the move, updates state
- * and the DOM, then checks whether the round has ended.
- * @param {MouseEvent} e - The click event, fired on a `.cell` button.
+ * Plays a mark on a board cell: validates the move, updates state and
+ * the DOM, then checks whether the round has ended. Works for both
+ * human clicks (via handleCellClick) and CPU moves (called directly
+ * with a computed index).
+ * @param {number} index - Board cell index (0-8).
+ * @param {"X"|"O"} mark - The mark to play.
+ * @returns {{winner: "X"|"O"|null, line: Array<number>|null}|undefined} The round result if the round ended (win or tie), otherwise undefined.
  */
-export const handleCellClick = (e) => {
+export const playCell = (index, mark) => {
   const board = getBoard();
-  let currentPlayer = getCurrentPlayer();
   const gameActive = getGameActive();
-  const index = Number(e.target.dataset.cellIndex);
+
   const isCellTaken = board[index] !== null;
 
   if (!gameActive) return;
   if (isCellTaken) return;
 
-  setCellValue(index, currentPlayer);
-  renderMark(index, currentPlayer);
+  setCellValue(index, mark);
+  renderMark(index, mark);
 
   const updatedBoard = getBoard();
 
@@ -161,9 +164,23 @@ export const handleCellClick = (e) => {
     return result;
   } else {
     switchTurn();
-    currentPlayer = getCurrentPlayer();
-    updateTurnIndicator(currentPlayer);
+    mark = getCurrentPlayer();
+    updateTurnIndicator(mark);
   }
+};
+
+/**
+ * Handles a click on a board cell: extracts the cell index from the
+ * event and plays it as the current player's move.
+ * @param {MouseEvent} e - The click event, fired on a `.cell` button.
+ * @returns {{winner: "X"|"O"|null, line: Array<number>|null}|undefined} The round result if the round ended, otherwise undefined.
+ */
+export const handleCellClick = (e) => {
+  const index = Number(e.target.dataset.cellIndex);
+  const currentPlayer = getCurrentPlayer();
+
+  const result = playCell(index, currentPlayer);
+  return result;
 };
 
 /**

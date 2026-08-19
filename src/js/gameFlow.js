@@ -118,6 +118,7 @@ export const startNextRound = () => {
 export const handleQuit = () => {
   resetGameToInitialState();
   setMode(null);
+  hideResultDialog();
   showMenu();
 };
 
