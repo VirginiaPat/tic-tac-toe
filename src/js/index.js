@@ -16,8 +16,32 @@ import {
   showRoundResult,
   playCpuTurnIfNeeded,
 } from "./gameFlow";
+import { loadGame } from "./persistence";
 import { showRestartGameDialog, hideRestartGameDialog } from "./dialogs";
-import { handleCellClick } from "./board";
+import { handleCellClick, renderBoardFromState } from "./board";
+import { renderScoreLabels, renderScoreTotals } from "./scoreBoard";
+import { showBoard } from "./viewManager";
+
+/**
+ * Restores a saved game from localStorage when the application loads.
+ * After restoring the board and scoreboard, checks whether it is
+ * currently the CPU's turn. If so, the CPU immediately continues
+ * the saved game with its move.
+ */
+const restoreSavedGame = async () => {
+  if (!loadGame()) return;
+
+  renderScoreLabels();
+  renderScoreTotals();
+  renderBoardFromState();
+  showBoard();
+
+  const result = await playCpuTurnIfNeeded();
+
+  if (result) showRoundResult(result);
+};
+
+restoreSavedGame();
 
 /**
  * Starts a new game against the CPU when the "New Game (vs CPU)"

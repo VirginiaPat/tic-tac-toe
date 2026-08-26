@@ -17,8 +17,8 @@ import {
   deactivateGame,
 } from "./state";
 import { renderScoreTotals } from "./scoreBoard";
-
 import { findBestMove } from "./minimax";
+import { saveGame } from "./persistence";
 
 /**
  * Source paths for the filled mark icons, shown once a cell is played.
@@ -159,16 +159,19 @@ const playCell = (index, mark) => {
     renderScoreTotals();
     highlightWinningCells(result.line, result.winner);
     deactivateGame();
+    saveGame();
     return result;
   } else if (isBoardFull(updatedBoard)) {
     incrementScore("ties");
     renderScoreTotals();
     deactivateGame();
+    saveGame();
     return result;
   } else {
     switchTurn();
     mark = getCurrentPlayer();
     updateTurnIndicator(mark);
+    saveGame();
   }
 };
 
@@ -236,4 +239,20 @@ export const resetBoardUI = () => {
 
   const currentPlayer = getCurrentPlayer();
   updateTurnIndicator(currentPlayer);
+};
+
+/**
+ * Renders the current board state stored in state.js.
+ * Used after restoring a saved game.
+ */
+export const renderBoardFromState = () => {
+  const board = getBoard();
+
+  resetBoardUI();
+
+  board.forEach((mark, index) => {
+    if (mark) {
+      renderMark(index, mark);
+    }
+  });
 };

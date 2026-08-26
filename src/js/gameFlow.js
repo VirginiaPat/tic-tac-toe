@@ -31,8 +31,8 @@ import {
   hideResultDialog,
   showResultDialog,
 } from "./dialogs";
-
 import { renderScoreLabels, renderScoreTotals } from "./scoreBoard";
+import { saveGame, clearSavedGame } from "./persistence";
 
 /**
  * Reads which mark is currently selected in the new-game menu's radio group.
@@ -79,6 +79,7 @@ export const startNewGame = (mode) => {
   renderScoreLabels();
   resetGameToInitialState();
   showBoard();
+  saveGame();
 };
 
 /**
@@ -144,6 +145,7 @@ export const confirmRestart = () => {
   const roundStarter = getRoundStarter();
 
   startRound(roundStarter);
+  saveGame();
   hideRestartGameDialog();
 };
 
@@ -158,6 +160,7 @@ export const startNextRound = () => {
 
   const roundStarter = getRoundStarter();
   startRound(roundStarter);
+  saveGame();
 };
 
 /**
@@ -168,6 +171,7 @@ export const handleQuit = () => {
   resetGameToInitialState();
   setMode(null);
   hideResultDialog();
+  clearSavedGame();
   showMenu();
 };
 

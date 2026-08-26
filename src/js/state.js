@@ -166,3 +166,28 @@ export const resetBoardState = () => {
 export const resetScores = () => {
   state.scores = { X: 0, O: 0, ties: 0 };
 };
+
+/**
+ * Returns a deep copy of the entire game state.
+ * Used for persistence in localStorage.
+ * @returns {{
+ *   board: Array<"X"|"O"|null>,
+ *   roundStarter: "X"|"O",
+ *   player1Mark: "X"|"O",
+ *   currentPlayer: "X"|"O",
+ *   mode: "cpu"|"player"|null,
+ *   scores: {X:number,O:number,ties:number},
+ *   gameActive:boolean
+ * }}
+ */
+export const getState = () => {
+  return structuredClone(state);
+};
+
+/**
+ * Replaces the current game state with a previously saved one.
+ * @param {ReturnType<typeof getState>} savedState
+ */
+export const restoreState = (savedState) => {
+  Object.assign(state, structuredClone(savedState));
+};
