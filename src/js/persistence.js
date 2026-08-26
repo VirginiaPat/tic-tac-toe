@@ -8,6 +8,71 @@ import { getState, restoreState } from "./state";
 const STORAGE_KEY = "tic-tac-toe-state";
 
 /**
+ * Checks whether a value is a valid player mark.
+ * @param {*} mark - The value to validate.
+ * @returns {boolean} True if the value is "X" or "O".
+ */
+const isValidMark = (mark) => {
+  return mark === "X" || mark === "O";
+};
+
+/**
+ * Checks whether a saved game state has the expected structure
+ * and valid values.
+ * @param {*} savedState - The parsed value from localStorage.
+ * @returns {boolean} True if the saved state is valid.
+ */
+const isValidSavedState = (savedState) => {
+  if (!savedState || typeof savedState !== "object") {
+    return false;
+  }
+
+  if (
+    !Array.isArray(savedState.board) ||
+    savedState.board.length !== 9 ||
+    !savedState.board.every((cell) => cell === null || isValidMark(cell))
+  ) {
+    return false;
+  }
+
+  if (!isValidMark(savedState.roundStarter)) {
+    return false;
+  }
+
+  if (!isValidMark(savedState.player1Mark)) {
+    return false;
+  }
+
+  if (!isValidMark(savedState.currentPlayer)) {
+    return false;
+  }
+
+  if (
+    savedState.mode !== "cpu" &&
+    savedState.mode !== "player" &&
+    savedState.mode !== null
+  ) {
+    return false;
+  }
+
+  if (
+    !savedState.scores ||
+    typeof savedState.scores !== "object" ||
+    typeof savedState.scores.X !== "number" ||
+    typeof savedState.scores.O !== "number" ||
+    typeof savedState.scores.ties !== "number"
+  ) {
+    return false;
+  }
+
+  if (typeof savedState.gameActive !== "boolean") {
+    return false;
+  }
+
+  return true;
+};
+
+/**
  * Saves the current game state to localStorage.
  */
 export const saveGame = () => {
@@ -19,16 +84,31 @@ export const saveGame = () => {
 /**
  * Loads a previously saved game state.
  *
- * @returns {boolean} True if a saved game was restored.
+ * Invalid or corrupted saved data is removed from localStorage
+ * and the game starts normally without restoring it.
+ *
+ * @returns {boolean} True if a valid saved game was restored.
  */
 export const loadGame = () => {
   const saved = localStorage.getItem(STORAGE_KEY);
 
   if (!saved) return false;
 
-  restoreState(JSON.parse(saved));
+  try {
+    const savedState = JSON.parse(saved);
 
-  return true;
+    if (!isValidSavedState(savedState)) {
+      localStorage.removeItem(STORAGE_KEY);
+      return false;
+    }
+
+    restoreState(savedState);
+
+    return true;
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+    return false;
+  }
 };
 
 /**
