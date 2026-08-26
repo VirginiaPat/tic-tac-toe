@@ -1,7 +1,8 @@
 /**
  * @fileoverview
- * Handles user interaction with the tic-tac-toe board: validating moves, updating state and the DOM,
- * and checking the result of each move.
+ * Handles user interaction with the tic-tac-toe board:
+ * validating moves, updating state and the DOM, checking results,
+ * and executing CPU moves.
  */
 
 import { dom } from "./dom";
@@ -16,6 +17,8 @@ import {
   deactivateGame,
 } from "./state";
 import { renderScoreTotals } from "./scoreBoard";
+
+import { findBestMove } from "./minimax";
 
 /**
  * Source paths for the filled mark icons, shown once a cell is played.
@@ -38,7 +41,7 @@ const OUTLINE_ICON_SRC = {
 /**
  * Creates an <img> element for a filled mark icon.
  * @param {"X"|"O"} mark - The mark whose icon to create.
- * @returns {HTMLImageElement}
+ * @returns {HTMLImageElement} The newly created mark image.
  */
 const createFilledMark = (mark) => {
   const img = document.createElement("img");
@@ -65,7 +68,7 @@ const renderMark = (index, mark) => {
 };
 
 /**
- * Creates a filled mark icon recolored dark (slate-900), used to keep
+ * Creates a filled mark icon recolored dark (slate-800), used to keep
  * the mark legible against the light winning-cell background.
  * @param {"X"|"O"} mark - The mark whose icon to create.
  * @returns {HTMLImageElement}
@@ -135,7 +138,7 @@ const highlightWinningCells = (winnersLine, mark) => {
  * @param {"X"|"O"} mark - The mark to play.
  * @returns {{winner: "X"|"O"|null, line: Array<number>|null}|undefined} The round result if the round ended (win or tie), otherwise undefined.
  */
-export const playCell = (index, mark) => {
+const playCell = (index, mark) => {
   const board = getBoard();
   const gameActive = getGameActive();
 
@@ -176,7 +179,7 @@ export const playCell = (index, mark) => {
  * @returns {{winner: "X"|"O"|null, line: Array<number>|null}|undefined} The round result if the round ended, otherwise undefined.
  */
 export const handleCellClick = (e) => {
-  const index = Number(e.target.dataset.cellIndex);
+  const index = Number(e.currentTarget.dataset.cellIndex);
   const currentPlayer = getCurrentPlayer();
 
   const result = playCell(index, currentPlayer);
@@ -184,10 +187,44 @@ export const handleCellClick = (e) => {
 };
 
 /**
- * Resets the visual state of every cell — clears any rendered mark,
- * re-enables the button, restores its empty aria-label, and updates
- * the hover icon to match the current player. Does not touch state;
- * callers are responsible for resetting board/score state separately.
+ * Executes the CPU's current turn.
+ * Gets the current board and CPU mark, calculates the best move
+ * using minimax, and plays that move on the board.
+ * @returns {{
+ *   winner: "X"|"O"|null,
+ *   line: Array<number>|null
+ * }|undefined} The round result if the CPU's move ends the round,
+ * otherwise undefined.
+ */
+export const playCpuTurn = () => {
+  const board = getBoard();
+  const currentPlayer = getCurrentPlayer();
+
+  const index = findBestMove(board, currentPlayer);
+  const result = playCell(index, currentPlayer);
+
+  return result;
+};
+
+/**
+ * Enables or disables interaction with all board cells.
+ * When disabling the board, already occupied cells remain disabled.
+ * When enabling the board, occupied cells also remain disabled so
+ * only empty cells can be played.
+ * @param {boolean} disabled - Whether board interaction should be disabled.
+ */
+export const setBoardDisabled = (disabled) => {
+  dom.cells.forEach((cell) => {
+    cell.disabled = disabled || cell.childElementCount > 0;
+  });
+};
+
+/**
+ * Resets the visual state of every board cell.
+ * Clears rendered marks, removes winning-cell styles, re-enables
+ * empty cells, restores their aria-labels, and updates the turn
+ * indicator.
+ * This function does not modify game state.
  */
 export const resetBoardUI = () => {
   dom.cells.forEach((cell, index) => {

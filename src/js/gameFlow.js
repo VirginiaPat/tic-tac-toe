@@ -1,9 +1,12 @@
 /**
  * @fileoverview
  * Orchestrates full game-flow actions that span multiple modules —
- * starting a new game, starting/restarting a round, and quitting.
- * Combines state updates, board resets, and view/dialog switching into
- * single, meaningful actions that index.js can wire directly to buttons.
+ * starting a new game, starting/restarting a round, handling the CPU turn,
+ * and quitting.
+ *
+ * This module combines state updates, board resets, and view/dialog
+ * switching into single, meaningful actions that index.js can wire
+ * directly to buttons and events.
  */
 
 import { dom } from "./dom";
@@ -17,10 +20,11 @@ import {
   setMode,
   getMode,
   setCurrentPlayer,
+  getCurrentPlayer,
   getRoundStarter,
   switchStarter,
 } from "./state";
-import { resetBoardUI } from "./board";
+import { resetBoardUI, playCpuTurn, setBoardDisabled } from "./board";
 import { showBoard, showMenu } from "./viewManager";
 import {
   hideRestartGameDialog,
@@ -45,9 +49,11 @@ const getSelectedPlayer1Mark = () => {
 };
 
 /**
- * Resets state and the board UI back to a brand-new-game baseline:
- * active game, round/turn starting with "X", scores and board cleared.
- * Does not touch mode, player1Mark, or view visibility — callers handle those.
+ * Resets state and the board UI back to a brand-new-game baseline.
+ * The game becomes active, the first round starts with X,
+ * scores are reset, and the board is cleared.
+ * This function does not modify the game mode, player1Mark,
+ * or view visibility.
  */
 const resetGameToInitialState = () => {
   activateGame();
@@ -60,9 +66,11 @@ const resetGameToInitialState = () => {
 };
 
 /**
- * Starts a brand-new game: reads the selected mark, stores it and the
- * chosen mode, resets everything to the initial state, and shows the board.
- * @param {"cpu"|"player"} mode - The mode selected via the "New Game" button pressed.
+ * Starts a brand-new game.
+ * Reads the selected Player 1 mark, stores the selected mode,
+ * resets the game state, renders the score labels, and displays
+ * the game board.
+ * @param {"cpu"|"player"} mode - The selected game mode.
  */
 export const startNewGame = (mode) => {
   const player1Mark = getSelectedPlayer1Mark();
@@ -74,10 +82,11 @@ export const startNewGame = (mode) => {
 };
 
 /**
- * Starts a round with the given starting mark: activates the game,
- * sets the current player and round starter, and clears the board
- * (state and UI). Does not touch scores or mode.
- * @param {"X"|"O"} starterMark - The mark that plays first this round.
+ * Starts a new round with the given starting mark.
+ * Activates the game, sets the current player and round starter,
+ * and clears the board state and UI.
+ * Scores and game mode are not modified.
+ * @param {"X"|"O"} starterMark - The mark that starts the round.
  */
 const startRound = (starterMark) => {
   activateGame();
@@ -88,8 +97,48 @@ const startRound = (starterMark) => {
 };
 
 /**
- * Restarts the current round with the same starter as before, then
- * closes the restart-confirmation dialog. Scores are left untouched.
+ * Creates a promise that resolves after the specified amount of time.
+ * Used to add a short delay before the CPU makes its move.
+ * @param {number} ms - The delay duration in milliseconds.
+ * @returns {Promise<void>} A promise that resolves after the delay.
+ */
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Plays a CPU turn when the current player is controlled by the CPU.
+ * Does nothing when:
+ * - the current mode is not CPU mode, or
+ * - it is currently the human player's turn.
+ * While the CPU is thinking, the board is disabled and a short
+ * delay is applied before calculating and playing the CPU's move.
+ *
+ * @returns {Promise<
+ *   {winner: "X"|"O"|null, line: Array<number>|null}|null
+ * >} The result of the CPU move if the round ends, otherwise null.
+ */
+export const playCpuTurnIfNeeded = async () => {
+  if (getMode() !== "cpu") return null;
+
+  const currentPlayer = getCurrentPlayer();
+  const player1Mark = getPlayer1Mark();
+
+  if (currentPlayer === player1Mark) return null;
+
+  setBoardDisabled(true);
+
+  await wait(500);
+
+  const result = playCpuTurn();
+
+  setBoardDisabled(false);
+
+  return result;
+};
+
+/**
+ * Restarts the current round using the same starter as before.
+ * Scores are preserved. The restart confirmation dialog is closed
+ * after the round has been reset.
  */
 export const confirmRestart = () => {
   const roundStarter = getRoundStarter();
@@ -99,9 +148,9 @@ export const confirmRestart = () => {
 };
 
 /**
- * Starts the next round after a win or tie: closes the results dialog,
- * alternates the round starter (per the game's turn-order rule), and
- * starts the round with it.
+ * Starts the next round after a completed round.
+ * The result dialog is closed, the round starter is switched,
+ * and a new round begins with the new starter.
  */
 export const startNextRound = () => {
   hideResultDialog();
