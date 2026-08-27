@@ -7,7 +7,12 @@
  */
 
 import { dom } from "./dom";
-import { getMode, getCurrentPlayer, getPlayer1Mark } from "./state";
+import {
+  getMode,
+  getCurrentPlayer,
+  getPlayer1Mark,
+  getGameActive,
+} from "./state";
 import {
   startNewGame,
   handleQuit,
@@ -18,7 +23,12 @@ import {
 } from "./gameFlow";
 import { loadGame } from "./persistence";
 import { showRestartGameDialog, hideRestartGameDialog } from "./dialogs";
-import { handleCellClick, renderBoardFromState } from "./board";
+import {
+  handleCellClick,
+  renderBoardFromState,
+  renderCompletedRoundUI,
+  setBoardDisabled,
+} from "./board";
 import { renderScoreLabels, renderScoreTotals } from "./scoreBoard";
 import { showBoard } from "./viewManager";
 
@@ -35,6 +45,13 @@ const restoreSavedGame = async () => {
   renderScoreTotals();
   renderBoardFromState();
   showBoard();
+
+  if (!getGameActive()) {
+    const result = renderCompletedRoundUI();
+    setBoardDisabled(true);
+    showRoundResult(result);
+    return;
+  }
 
   const result = await playCpuTurnIfNeeded();
 

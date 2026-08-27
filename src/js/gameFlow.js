@@ -23,7 +23,10 @@ import {
   getCurrentPlayer,
   getRoundStarter,
   switchStarter,
+  getGameActive,
   deactivateGame,
+  incrementRoundId,
+  getRoundId,
 } from "./state";
 import { resetBoardUI, playCpuTurn, setBoardDisabled } from "./board";
 import { showBoard, showMenu } from "./viewManager";
@@ -64,6 +67,7 @@ const resetGameToInitialState = () => {
   renderScoreTotals();
   resetBoardState();
   resetBoardUI();
+  incrementRoundId();
 };
 
 /**
@@ -96,6 +100,7 @@ const startRound = (starterMark) => {
   setRoundStarter(starterMark);
   resetBoardState();
   resetBoardUI();
+  incrementRoundId();
 };
 
 /**
@@ -120,15 +125,20 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export const playCpuTurnIfNeeded = async () => {
   if (getMode() !== "cpu") return null;
+  if (!getGameActive()) return null;
 
   const currentPlayer = getCurrentPlayer();
   const player1Mark = getPlayer1Mark();
 
   if (currentPlayer === player1Mark) return null;
 
+  const expectedRoundId = getRoundId();
+
   setBoardDisabled(true);
 
   await wait(500);
+
+  if (getRoundId() !== expectedRoundId) return null;
 
   const result = playCpuTurn();
   if (!result) setBoardDisabled(false);

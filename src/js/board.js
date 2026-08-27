@@ -256,3 +256,22 @@ export const renderBoardFromState = () => {
     }
   });
 };
+
+/**
+ * Re-derives and renders the completed-round UI (winning-cell
+ * highlighting) from the current board state. Used after restoring
+ * a saved game whose round had already ended, since that outcome
+ * is not itself persisted — only the board and gameActive flag are.
+ * @returns {{winner: "X"|"O"|null, line: Array<number>|null}} The
+ * result derived from the current board, as returned by checkWinner.
+ */
+export const renderCompletedRoundUI = () => {
+  const board = getBoard();
+  const result = checkWinner(board);
+
+  if (result.winner) {
+    highlightWinningCells(result.line, result.winner);
+  }
+
+  return result;
+};

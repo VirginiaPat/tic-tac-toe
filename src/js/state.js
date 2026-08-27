@@ -17,6 +17,7 @@ const state = {
   mode: null,
   scores: { X: 0, O: 0, ties: 0 },
   gameActive: false,
+  roundId: 0,
 };
 
 /**
@@ -154,6 +155,22 @@ export const switchStarter = () => {
 };
 
 /**
+ * @returns {number} The current round's identifier, incremented every
+ * time a new round starts. Used to detect and discard stale pending
+ * async actions (e.g. a delayed CPU move) from a previous round.
+ */
+export const getRoundId = () => state.roundId;
+
+/**
+ * Increments the round identifier, marking the start of a new round.
+ * Any pending async action holding an older roundId should treat
+ * itself as stale and abort.
+ */
+export const incrementRoundId = () => {
+  state.roundId += 1;
+};
+
+/**
  * Resets the board to 9 empty cells.
  */
 export const resetBoardState = () => {
@@ -177,7 +194,8 @@ export const resetScores = () => {
  *   currentPlayer: "X"|"O",
  *   mode: "cpu"|"player"|null,
  *   scores: {X:number,O:number,ties:number},
- *   gameActive:boolean
+ *   gameActive:boolean,
+ *   roundId: number
  * }}
  */
 export const getState = () => {
