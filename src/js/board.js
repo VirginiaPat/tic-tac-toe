@@ -169,8 +169,8 @@ const playCell = (index, mark) => {
     return result;
   } else {
     switchTurn();
-    mark = getCurrentPlayer();
-    updateTurnIndicator(mark);
+    const nextPlayer = getCurrentPlayer();
+    updateTurnIndicator(nextPlayer);
     saveGame();
   }
 };

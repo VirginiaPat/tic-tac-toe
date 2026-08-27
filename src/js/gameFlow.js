@@ -23,6 +23,7 @@ import {
   getCurrentPlayer,
   getRoundStarter,
   switchStarter,
+  deactivateGame,
 } from "./state";
 import { resetBoardUI, playCpuTurn, setBoardDisabled } from "./board";
 import { showBoard, showMenu } from "./viewManager";
@@ -130,8 +131,7 @@ export const playCpuTurnIfNeeded = async () => {
   await wait(500);
 
   const result = playCpuTurn();
-
-  setBoardDisabled(false);
+  if (!result) setBoardDisabled(false);
 
   return result;
 };
@@ -164,11 +164,26 @@ export const startNextRound = () => {
 };
 
 /**
+ * Resets state and the board UI back to a quit baseline.
+ * The game becomes inactive, scores are reset, and the board
+ * is cleared. This function does not modify roundStarter,
+ * currentPlayer, mode, or view visibility — mode and view are
+ * handled separately by handleQuit.
+ */
+const resetToQuitState = () => {
+  deactivateGame();
+  resetScores();
+  renderScoreTotals();
+  resetBoardState();
+  resetBoardUI();
+};
+
+/**
  * Quits the current game: closes the results dialog, resets state and
  * the board, clears the selected mode, and returns to the new-game menu.
  */
 export const handleQuit = () => {
-  resetGameToInitialState();
+  resetToQuitState();
   setMode(null);
   hideResultDialog();
   clearSavedGame();

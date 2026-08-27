@@ -80,7 +80,10 @@ dom.cells.forEach((cell) => {
     if (mode === "player") {
       const result = handleCellClick(e);
 
-      if (result) showRoundResult(result);
+      if (result) {
+        setBoardDisabled(true);
+        showRoundResult(result);
+      }
 
       return;
     }
