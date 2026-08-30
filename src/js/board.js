@@ -63,7 +63,7 @@ const renderMark = (index, mark) => {
   const img = createFilledMark(mark);
 
   cell.appendChild(img);
-  cell.disabled = true;
+  cell.setAttribute("aria-disabled", "true");
   cell.setAttribute("aria-label", `Cell ${index + 1}, marked ${mark}`);
 };
 
@@ -102,7 +102,7 @@ const updateNextPlayerMarkIndicator = (mark) => {
 const updateTurnIndicator = (mark) => {
   updateNextPlayerMarkIndicator(mark);
   dom.board.style.setProperty("--hover-icon", `url(${OUTLINE_ICON_SRC[mark]})`);
-  dom.nextPlayerIndicator.setAttribute("aria-label", `Next player is ${mark}`);
+  dom.turnStatus.textContent = `${mark}'s turn`;
 };
 
 /**
@@ -218,7 +218,8 @@ export const playCpuTurn = () => {
  */
 export const setBoardDisabled = (disabled) => {
   dom.cells.forEach((cell) => {
-    cell.disabled = disabled || cell.childElementCount > 0;
+    const shouldDisable = disabled || cell.childElementCount > 0;
+    cell.setAttribute("aria-disabled", String(shouldDisable));
   });
 };
 
@@ -233,7 +234,7 @@ export const resetBoardUI = () => {
   dom.cells.forEach((cell, index) => {
     cell.classList.remove("cell-winning-x", "cell-winning-o");
     cell.innerHTML = "";
-    cell.disabled = false;
+    cell.setAttribute("aria-disabled", "false");
     cell.setAttribute("aria-label", `Cell ${index + 1}, empty`);
   });
 

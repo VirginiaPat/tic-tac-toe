@@ -42,6 +42,14 @@ export const showResultDialog = ({ message, mark, roundResultText }) => {
 };
 
 /**
+ * Prevents the results dialog from being dismissed via Escape.
+ * The dialog demands a decision (Quit or Next round) — dismissing
+ * it without choosing would leave gameActive false with no way
+ * to continue except a page reload.
+ */
+dom.resultsModal.addEventListener("cancel", (e) => e.preventDefault());
+
+/**
  * Closes the results dialog.
  */
 export const hideResultDialog = () => {

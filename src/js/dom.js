@@ -18,7 +18,8 @@ export const dom = {
   newGameVsPlayerBtn: document.getElementById("new-game-vs-player"),
 
   // Game board
-  nextPlayerIndicator: document.getElementById("next-player"),
+  // nextPlayerIndicator: document.getElementById("next-player"),
+  turnStatus: document.getElementById("turn-status"),
   nextPlayerIconX: document.getElementById("next-player-x-icon"),
   nextPlayerIconO: document.getElementById("next-player-o-icon"),
   restartBtn: document.getElementById("restart-btn"),
