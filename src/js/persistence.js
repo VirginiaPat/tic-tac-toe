@@ -73,6 +73,23 @@ const isValidSavedState = (savedState) => {
 };
 
 /**
+ * Removes the saved game from localStorage, swallowing any storage
+ * failure (e.g. blocked storage, private browsing) rather than
+ * throwing. Used internally whenever saved data needs to be cleared
+ * as a side effect of another operation (e.g. discarding invalid or
+ * unreadable saved state).
+ */
+const safeRemoveSavedGame = () => {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    console.warn(
+      "[persistence.js] Failed to remove saved game — storage unavailable.",
+    );
+  }
+};
+
+/**
  * Saves the current game state to localStorage.
  * Storage failures (e.g. blocked storage, private browsing, full
  * quota) are caught and logged — the game continues normally with
@@ -92,20 +109,23 @@ export const saveGame = () => {
  * Loads a previously saved game state.
  *
  * Invalid or corrupted saved data is removed from localStorage
- * and the game starts normally without restoring it.
+ * and the game starts normally without restoring it. Storage
+ * failures (e.g. blocked storage, private browsing) are caught
+ * and treated the same way — no saved game is restored, and the
+ * game continues normally with in-memory state.
  *
  * @returns {boolean} True if a valid saved game was restored.
  */
 export const loadGame = () => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-
-  if (!saved) return false;
-
   try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) return false;
+
     const savedState = JSON.parse(saved);
 
     if (!isValidSavedState(savedState)) {
-      localStorage.removeItem(STORAGE_KEY);
+      safeRemoveSavedGame();
       return false;
     }
 
@@ -113,23 +133,14 @@ export const loadGame = () => {
 
     return true;
   } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    safeRemoveSavedGame();
     return false;
   }
 };
 
 /**
  * Removes the saved game from localStorage.
- * Storage failures (e.g. blocked storage, private browsing) are
- * caught and logged rather than thrown, since a failed removal
- * does not need to interrupt gameplay.
  */
 export const clearSavedGame = () => {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    console.warn(
-      "[persistence.js] Failed to clear saved game — storage unavailable.",
-    );
-  }
+  safeRemoveSavedGame();
 };
