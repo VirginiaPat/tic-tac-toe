@@ -185,7 +185,9 @@ export const resetScores = () => {
 };
 
 /**
- * Returns a deep copy of the entire game state.
+ * Returns a deep copy of the persistable game state (excludes
+ * roundId, which is a runtime-only concept used to detect stale
+ * pending async actions and is never saved to localStorage).
  * Used for persistence in localStorage.
  * @returns {{
  *   board: Array<"X"|"O"|null>,
@@ -194,18 +196,24 @@ export const resetScores = () => {
  *   currentPlayer: "X"|"O",
  *   mode: "cpu"|"player"|null,
  *   scores: {X:number,O:number,ties:number},
- *   gameActive:boolean,
- *   roundId: number
+ *   gameActive:boolean
  * }}
  */
 export const getState = () => {
-  return structuredClone(state);
+  const { roundId, ...persistableState } = state;
+  return structuredClone(persistableState);
 };
 
 /**
  * Replaces the current game state with a previously saved one.
+ * roundId is intentionally excluded from the merge and left
+ * untouched, even if present in savedState (e.g. from manually
+ * edited localStorage) — it is a runtime-only concept, not part
+ * of persisted state (see getState), and must never be set from
+ * external data.
  * @param {ReturnType<typeof getState>} savedState
  */
 export const restoreState = (savedState) => {
-  Object.assign(state, structuredClone(savedState));
+  const { roundId, ...restorableState } = savedState;
+  Object.assign(state, structuredClone(restorableState));
 };
