@@ -74,11 +74,18 @@ const isValidSavedState = (savedState) => {
 
 /**
  * Saves the current game state to localStorage.
+ * Storage failures (e.g. blocked storage, private browsing, full
+ * quota) are caught and logged — the game continues normally with
+ * in-memory state only, without interrupting gameplay.
  */
 export const saveGame = () => {
   const state = getState();
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    console.warn("[persistence.js] Failed to save game — storage unavailable.");
+  }
 };
 
 /**
@@ -113,7 +120,16 @@ export const loadGame = () => {
 
 /**
  * Removes the saved game from localStorage.
+ * Storage failures (e.g. blocked storage, private browsing) are
+ * caught and logged rather than thrown, since a failed removal
+ * does not need to interrupt gameplay.
  */
 export const clearSavedGame = () => {
-  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    console.warn(
+      "[persistence.js] Failed to clear saved game — storage unavailable.",
+    );
+  }
 };
