@@ -54,7 +54,7 @@
   }
 
   .cell {
-    @apply w-24 h-24 p-7 flex justify-center items-center bg-slate-800 rounded-[0.625rem] border-b-8 border-slate-950 md:w-35 md:h-35 md:rounded-2xl md:p-10 cursor-pointer bg-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-100 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900;
+    @apply aspect-square w-full p-5.5 flex justify-center items-center bg-slate-800 rounded-[0.625rem] border-b-8 border-slate-950 md:w-35 md:h-35 md:rounded-2xl md:p-10 cursor-pointer bg-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-100 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900;
   }
 
   .cell:not([aria-disabled="true"]):hover,

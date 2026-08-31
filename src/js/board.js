@@ -48,6 +48,7 @@ const createFilledMark = (mark) => {
   img.src = FILLED_ICON_SRC[mark];
   img.alt = "";
   img.setAttribute("aria-hidden", "true");
+  img.className = "w-7.5 h-7.5 md:w-15.5 md:h-15.5";
 
   return img;
 };
